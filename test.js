@@ -1,0 +1,16 @@
+const assert=require('assert'),{stats,shiftOf,prodDay,oee}=require('./calc');
+const s=stats([10,12,14,16],12);assert.deepStrictEqual([s.n,s.avg,s.min,s.max,s.med,s.vr],[4,13,10,16,13,1]);assert(Math.abs(s.pct-8.3333)<.001);
+assert.strictEqual(stats([],12),null);assert.strictEqual(stats([3,1,2]).med,2);
+const sh=[{name:'A',start:'06:00',end:'14:00'},{name:'B',start:'14:00',end:'22:00'},{name:'C',start:'22:00',end:'06:00'}];
+const at=(h,m=0,d=10)=>new Date(2026,0,d,h,m);
+assert.deepStrictEqual([at(6),at(13,59),at(14),at(23),at(5,59)].map(d=>shiftOf(d,sh)),['A','A','B','C','C']);
+assert.strictEqual(prodDay(at(2,0,11),sh),'2026-01-10');assert.strictEqual(prodDay(at(6,0,11),sh),'2026-01-11');
+const e={planned:480,excluded:0,breakdown:30,setup:18,material:0,other:0,total:1800,good:1764,target:2000,ideal:12};
+const r=oee(e);assert(Math.abs(r.A-90)<.001&&Math.abs(r.P-83.333)<.001&&Math.abs(r.Q-98)<.001&&Math.abs(r.OEE-73.5)<.001&&r.ach===90&&Math.abs(r.rej-2)<.001);
+assert(oee({...e,planned:0}).error);assert(oee({...e,good:1900}).error);
+assert(oee({...e,excluded:500}).error);
+assert(oee({...e,breakdown:500}).error);
+assert.strictEqual(shiftOf(at(14),sh),'B');
+assert.strictEqual(prodDay(at(5,59,11),sh),'2026-01-10');
+assert.strictEqual(oee({...e,target:0}).ach,null);
+console.log('All formula tests passed');
